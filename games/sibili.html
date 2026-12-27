@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جنگ‌های سیبیلی</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Tahoma,sans-serif;background:#07130f;color:#e9f5e6;overflow:hidden}
+#hud{position:fixed;top:0;right:0;left:0;display:flex;gap:18px;align-items:center;padding:10px 18px;background:rgba(6,20,14,.85);border-bottom:1px solid #2d6b4f;z-index:5;font-size:13px;flex-wrap:wrap}
+.stat{display:flex;gap:6px;align-items:center}
+.stat b{color:#8fe3a8}
+#hud button{margin-right:auto;background:#1d5c3c;color:#eafff0;border:1px solid #3f9c6a;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:inherit}
+canvas{display:block;background:#0d2419}
+#tip{position:fixed;bottom:18px;right:18px;background:rgba(8,26,18,.9);border:1px solid #2f7d57;padding:10px 14px;border-radius:10px;font-size:12px;color:#a9d8b8;z-index:5}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:#123524;border:1px solid #4fbb82;padding:10px 20px;border-radius:10px;opacity:0;transition:.3s;z-index:8;font-size:13px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="stat">🌿 برگ <b id="leaf">0</b></div>
+  <div class="stat">🪵 چوب <b id="wood">0</b></div>
+  <div class="stat">💧 آب <b id="water">0</b></div>
+  <div class="stat">🏡 دهکده <b id="village">1</b></div>
+  <div class="stat">👥 مردم <b id="pop">5</b></div>
+  <button onclick="build()">ساخت خانه (۲۰ چوب، ۱۰ برگ)</button>
+</div>
+<canvas id="c"></canvas>
+<div id="tip">با کلیدهای جهت‌دار حرکت کن • نزدیک درخت یا چشمه برو و E بزن</div>
+<div id="toast"></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',resize);resize();
+const state={leaf:0,wood:0,water:0,village:1,pop:5};
+const player={x:W/2,y:H/2,r:12,speed:3.2};
+const keys={};
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==='e'||e.key==='E')interact();});
+addEventListener('keyup',e=>keys[e.key]=false);
+const trees=[],springs=[];
+for(let i=0;i<26;i++)trees.push({x:Math.random()*(W-80)+40,y:Math.random()*(H-120)+90,r:16,shade:Math.random()*20});
+for(let i=0;i<5;i++)springs.push({x:Math.random()*(W-100)+50,y:Math.random()*(H-150)+100,r:22});
+const huts=[{x:W/2,y:H/2-40}];
+function near(a,b,d=55){return Math.hypot(a.x-b.x,a.y-b.y)<d}
+function interact(){
+  for(const t of trees){if(near(player,t,50)){state.wood+=3;state.leaf+=1;t.x=-999;toast('+۳ چوب، +۱ برگ');update();return}}
+  for(const s of springs){if(near(player,s,50)){state.water+=4;toast('+۴ آب');update();return}}
+  toast('چیزی نزدیک نیست');
+}
+function build(){
+  if(state.wood<20||state.leaf<10){toast('منابع کافی نیست');return}
+  state.wood-=20;state.leaf-=10;state.village++;state.pop+=2;
+  huts.push({x:player.x+(Math.random()*120-60),y:player.y+(Math.random()*120-60)});
+  toast('خانه ساخته شد');update();
+}
+function update(){
+  for(const k in state)document.getElementById(k).textContent=state[k];
+}
+let toastTimer;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1600)}
+function draw(){
+  ctx.fillStyle='#0d2419';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){ctx.fillStyle='rgba(80,160,110,.05)';ctx.beginPath();ctx.arc((i*137)%W,(i*211)%H,30,0,7);ctx.fill()}
+  for(const s of springs){ctx.fillStyle='#1d6f8a';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();ctx.fillStyle='#3fb3d1';ctx.beginPath();ctx.arc(s.x,s.y,s.r*.6,0,7);ctx.fill()}
+  for(const h of huts){ctx.fillStyle='#6b4a2b';ctx.fillRect(h.x-14,h.y-10,28,20);ctx.fillStyle='#a8703f';ctx.beginPath();ctx.moveTo(h.x-18,h.y-10);ctx.lineTo(h.x,h.y-26);ctx.lineTo(h.x+18,h.y-10);ctx.fill()}
+  for(const t of trees){if(t.x<0)continue;ctx.fillStyle='#2e5b35';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,7);ctx.fill();ctx.fillStyle='#3f7a48';ctx.beginPath();ctx.arc(t.x-4,t.y-4,t.r*.6,0,7);ctx.fill()}
+  ctx.fillStyle='#ffd97a';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,7);ctx.fill();
+  ctx.fillStyle='#6b4a2b';ctx.fillRect(player.x-3,player.y+10,6,10);
+}
+function loop(){
+  const s=player.speed;
+  if(keys.ArrowUp||keys.w)player.y-=s;
+  if(keys.ArrowDown||keys.s)player.y+=s;
+  if(keys.ArrowLeft||keys.a)player.x-=s;
+  if(keys.ArrowRight||keys.d)player.x+=s;
+  player.x=Math.max(20,Math.min(W-20,player.x));
+  player.y=Math.max(70,Math.min(H-20,player.y));
+  draw();requestAnimationFrame(loop);
+}
+update();loop();
+</script>
+</body>
+</html>

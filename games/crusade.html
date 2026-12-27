@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جنگ‌های صلیبی</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Tahoma,sans-serif;background:#1a1410;color:#f3e6d0;min-height:100vh}
+#hud{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:12px 20px;background:#241b14;border-bottom:2px solid #6b4a2b;font-size:13px;position:sticky;top:0;z-index:5}
+.stat b{color:#e8b45a}
+#hud button{margin-right:auto;background:#7a2f2f;border:1px solid #b35454;color:#ffe9d6;padding:8px 16px;border-radius:8px;font-family:inherit;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:560px;margin:26px auto;padding:0 14px}
+.cell{aspect-ratio:1;border-radius:6px;background:#3a2c20;border:1px solid #54402c;display:grid;place-items:center;font-size:20px;cursor:pointer;transition:.15s}
+.cell:hover{border-color:#e8b45a}
+.cell.wall{background:#5a4630}
+.cell.castle{background:#7a5a35}
+.cell.enemy{background:#5c2222}
+.cell.unit{background:#2f5c3a}
+#log{max-width:560px;margin:0 auto 30px;padding:0 14px;font-size:13px;line-height:1.9;color:#c9b79b;min-height:70px}
+#log div{border-bottom:1px dashed #3d2f22;padding:6px 0}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="stat">🪙 طلا <b id="gold">120</b></div>
+  <div class="stat">⚔️ سرباز <b id="army">4</b></div>
+  <div class="stat">🏰 دیوار <b id="wall">3</b></div>
+  <div class="stat">🌊 موج دشمن <b id="wave">1</b></div>
+  <button onclick="recruit()">سربازگیری (۳۰ طلا)</button>
+</div>
+<div id="board"></div>
+<div id="log"></div>
+<script>
+const N=8;let grid=[];
+const s={gold:120,army:4,wall:3,wave:1};
+const board=document.getElementById('board');
+function init(){
+  grid=[];board.innerHTML='';
+  for(let y=0;y<N;y++){grid[y]=[];for(let x=0;x<N;x++){
+    let t='empty';
+    if(y===0)t='castle';
+    if(y===2&&x%3===0)t='wall';
+    if(y===N-1)t='enemy';
+    grid[y][x]=t;
+    const d=document.createElement('div');
+    d.className='cell '+t;d.dataset.x=x;d.dataset.y=y;
+    d.textContent=t==='castle'?'🏰':t==='wall'?'🧱':t==='enemy'?'👹':'·';
+    d.onclick=()=>click(x,y);
+    board.appendChild(d);
+  }}
+}
+function click(x,y){
+  const t=grid[y][x];
+  if(t==='enemy'){
+    if(s.army<=0){log('سربازی نداری');return}
+    if(Math.random()<0.55){s.army--;grid[y][x]='empty';log('دشمن شکست خورد، یک سرباز از دست رفت')}
+    else{s.army--;log('حمله ناکام ماند')}
+    render();check();
+  }else if(t==='empty'){
+    if(s.army<=0){log('سربازی نداری');return}
+    grid[y][x]='unit';log('سرباز مستقر شد');render();
+  }
+}
+function recruit(){
+  if(s.gold<30){log('طلا کافی نیست');return}
+  s.gold-=30;s.army++;log('یک سرباز تازه به ارتش پیوست');render();
+}
+function check(){
+  let enemies=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(grid[y][x]==='enemy')enemies++;
+  if(enemies===0){s.wave++;s.gold+=80;s.wall+=1;log('موج '+s.wave+' آغاز شد. پاداش: ۸۰ طلا');spawn();}
+}
+function spawn(){
+  for(let x=0;x<N;x++){if(Math.random()<0.45)grid[N-1][x]='enemy'}
+  render();
+}
+function render(){
+  document.getElementById('gold').textContent=s.gold;
+  document.getElementById('army').textContent=s.army;
+  document.getElementById('wall').textContent=s.wall;
+  document.getElementById('wave').textContent=s.wave;
+  [...board.children].forEach(c=>{
+    const x=+c.dataset.x,y=+c.dataset.y,t=grid[y][x];
+    c.className='cell '+t;
+    c.textContent=t==='castle'?'🏰':t==='wall'?'🧱':t==='enemy'?'👹':t==='unit'?'🛡':'·';
+  });
+}
+function log(m){const l=document.getElementById('log');const d=document.createElement('div');d.textContent=m;l.prepend(d)}
+init();render();log('قلعه را با سربازها پر کن و دشمنان را دفع کن');
+</script>
+</body>
+</html>
