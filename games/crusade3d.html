@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جنگ‌های صلیبی — قلعه سنگی</title>
+<style>*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#1a1410;font-family:Tahoma,sans-serif;color:#f3e6d0}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none}#top{position:absolute;top:0;right:0;left:0;display:flex;justify-content:space-between;padding:12px 18px;background:linear-gradient(#1a1410ee,#1a141000);pointer-events:auto}#top h1{font-size:18px;color:#e8b45a}#top button{background:#3a2c20;border:2px solid #7a5a35;color:#f3e6d0;padding:7px 14px;border-radius:8px;font-family:inherit;cursor:pointer}#info{position:absolute;bottom:16px;left:16px;background:#241b14dd;border:1px solid #7a5a35;border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.9}#info b{color:#e8b45a}</style></head><body>
+<div id="ui"><div id="top"><h1>⚔️ جنگ‌های صلیبی</h1><button onclick="location.href='../index.html'">بازگشت</button></div><div id="info">سنگ: <b>420</b> • آهن: <b>160</b> • ارتش: <b>24</b> • موج: <b>3</b></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd9c9a8);scene.fog=new THREE.Fog(0xd9c9a8,120,360);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,900);cam.position.set(80,50,90);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
+const ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,7,0);ctl.maxPolarAngle=Math.PI/2.05;ctl.minDistance=35;ctl.maxDistance=220;ctl.autoRotate=true;ctl.autoRotateSpeed=.3;
+scene.add(new THREE.HemisphereLight(0xffe8c0,0x6b5a3a,1.1));const sun=new THREE.DirectionalLight(0xfff0d0,2.3);sun.position.set(70,100,50);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-100,right:100,top:100,bottom:-100,near:1,far:300});scene.add(sun);
+const M=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,flatShading:true});
+const add=(g,c,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,c);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
+const box=(w,h,d,c,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),M(c),x,y,z);
+add(new THREE.CircleGeometry(320,64).rotateX(-Math.PI/2),M(0xc9b182,1),0,-.05,0);
+// صخره و خندق خشک
+add(new THREE.RingGeometry(50,64,64).rotateX(-Math.PI/2),M(0x6b5a3a,1),0,-.2,0);
+add(new THREE.RingGeometry(44,50,64).rotateX(-Math.PI/2),M(0x3a2c20,1),0,-.1,0);
+const W=46;
+// دیوارهای ضخیم سنگی
+function wallRun(x,z,w,d){box(w,13,d,0x8b8f98,x,6.5,z);for(let t=-w/2+2;t<w/2;t+=3.2)box(1.7,1.7,1.7,0x9a9ea8,x+t,13.6,z)}
+wallRun(0,-W,W*2,5);wallRun(0,W,W*2,5);
+for(let t=-W+2;t<W;t+=3.2){box(1.7,1.7,1.7,0x9a9ea8,-W,13.6,t);box(1.7,1.7,1.7,0x9a9ea8,W,13.6,t)}
+box(5,13,W*2,0x8b8f98,-W,6.5,0);box(5,13,W*2,0x8b8f98,W,6.5,0);
+// برج‌های گرد
+function tower(x,z){
+  add(new THREE.CylinderGeometry(7.5,9,18,14),M(0x9a9ea8),x,9,z);
+  add(new THREE.CylinderGeometry(8,8,1,14),M(0x7a7e87),x,18.5,z);
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;box(1.7,1.7,1.7,0x9a9ea8,x+Math.cos(a)*7,19.4,z+Math.sin(a)*7)}
+  add(new THREE.ConeGeometry(8.2,8,14),M(0x5a3a22),x,24,z);
+}
+[[-W,-W],[W,-W],[-W,W],[W,W]].forEach(([x,z])=>tower(x,z));
+// دروازه با دو برج و پل
+box(20,16,5,0x9a9ea8,0,8,W+1);box(10,12,3,0x2a1a12,0,6,W+2.5);
+for(const s of[-1,1]){box(4,20,4,0x8b8f98,s*11,10,W+1);add(new THREE.ConeGeometry(3.2,5,4),M(0x5a3a22),s*11,22.5,W+1)}
+add(new THREE.BoxGeometry(12,1,14),M(0x6b4a2f),0,-.4,W+10);
+// قلعه مرکزی
+box(32,20,32,0xa89a80,0,10,0);box(34,1.5,34,0x7a7e87,0,20.7,0);
+box(22,14,22,0xb9b4a4,0,28,0);box(24,1.5,24,0x7a7e87,0,35.7,0);
+box(12,10,12,0xc9c4b4,0,42,0);
+for(const s of[-1,1])for(const q of[-1,1]){box(2,10,2,0x8b8f98,s*15,25,q*15);add(new THREE.ConeGeometry(2.4,5,4),M(0x5a3a22),s*15,32.5,q*15)}
+add(new THREE.ConeGeometry(8,10,4),M(0x5a3a22),0,52,0);
+box(.4,8,.4,0xd4a017,0,57,0);add(new THREE.SphereGeometry(.6,10,8),M(0xe8b45a,.3,.9),0,61,0);
+// پنجره‌ها و پرچم‌ها
+for(let i=-2;i<=2;i++)for(const y of[5,12,24,31,39])for(const s of[-1,1]){box(1.5,2.6,.4,0x141519,i*5.5,y,s*16.1);box(1.5,2.6,.4,0x141519,s*16.1,y,i*5.5)}
+for(const s of[-1,1]){box(.3,10,.3,0x3a2416,s*8,30,W+3);add(new THREE.PlaneGeometry(4,2.5),new THREE.MeshStandardMaterial({color:0x8a1f1f,side:THREE.DoubleSide}),s*8+2,34,W+3)}
+// سربازان در حیاط
+function soldier(x,z,c){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,2.4,8),M(c));b.position.y=1.2;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),M(0xd8a878));h.position.y=2.8;g.add(h);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2,4),M(0x9a9ea8));sp.position.set(.9,2,0);g.add(sp);g.position.set(x,0,z);g.castShadow=true;scene.add(g);return g}
+for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr=28+Math.random()*8;soldier(Math.cos(a)*rr,Math.sin(a)*rr,[0x8a1f1f,0x1f3a8a,0x2f6b3a][i%3])}
+// منجنیق
+const mg=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(6,1,4),M(0x6b4a2f));mg.add(base);const arm=new THREE.Mesh(new THREE.BoxGeometry(.6,9,.6),M(0x8a5a32));arm.position.set(0,4.5,0);arm.rotation.z=.5;mg.add(arm);mg.position.set(30,0,30);scene.add(mg);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam)})();
+</script></body></html>
