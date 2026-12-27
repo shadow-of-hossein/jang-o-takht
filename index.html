@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تاج و تخت — جنگ‌های سیبیلی و صلیبی</title>
+<style>
+:root{
+  --gold:#d4af37;
+  --deep:#0b1020;
+  --panel:rgba(16,22,40,.86);
+  --line:rgba(212,175,55,.28);
+  --text:#f3ead6;
+  --muted:#b9ae95;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Tahoma,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at 50% 0%,#1a2342 0%,#0b1020 55%,#05070f 100%);
+  color:var(--text);min-height:100vh;overflow-x:hidden;
+}
+#loading{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(circle at 50% 40%,#182142,#05070f 75%);
+  transition:opacity .7s ease,visibility .7s ease;
+}
+#loading.hidden{opacity:0;visibility:hidden}
+.crest{
+  width:96px;height:96px;border:2px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;font-size:40px;
+  box-shadow:0 0 40px rgba(212,175,55,.35),inset 0 0 24px rgba(212,175,55,.15);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 60px rgba(212,175,55,.55)}}
+#loading h1{font-size:1.5rem;letter-spacing:1px;font-weight:600}
+.bar{width:260px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6d1f,var(--gold));transition:width .3s}
+#loadText{font-size:.82rem;color:var(--muted)}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 28px;border-bottom:1px solid var(--line);
+  background:rgba(8,12,24,.7);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:12px;font-size:1.05rem}
+.brand .dot{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold)}
+header nav{display:flex;gap:10px}
+button{
+  font-family:inherit;cursor:pointer;border:1px solid var(--line);
+  background:rgba(212,175,55,.08);color:var(--text);
+  padding:9px 16px;border-radius:10px;font-size:.85rem;
+  transition:.2s;
+}
+button:hover{background:rgba(212,175,55,.2);border-color:var(--gold)}
+button.primary{background:linear-gradient(135deg,#b8912a,#e6c860);color:#1a1405;font-weight:700;border:none}
+
+main{max-width:1080px;margin:0 auto;padding:52px 22px 90px}
+.hero{text-align:center;margin-bottom:48px}
+.hero h2{font-size:clamp(1.6rem,4vw,2.5rem);margin-bottom:14px;color:#fff}
+.hero h2 span{color:var(--gold)}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto;line-height:2;font-size:.95rem}
+
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.card{
+  position:relative;border:1px solid var(--line);border-radius:20px;
+  padding:30px 26px;background:var(--panel);overflow:hidden;
+  transition:.25s;
+}
+.card:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.card::before{content:"";position:absolute;inset:0;opacity:.14;pointer-events:none}
+.card.sibili::before{background:radial-gradient(circle at 80% 0%,#2e6f5e,transparent 65%)}
+.card.crusade::before{background:radial-gradient(circle at 80% 0%,#7a2f2f,transparent 65%)}
+.card .seal{font-size:38px;margin-bottom:14px}
+.card h3{font-size:1.25rem;margin-bottom:8px}
+.card .tag{font-size:.75rem;color:var(--gold);letter-spacing:1px;margin-bottom:16px}
+.card p{color:var(--muted);font-size:.86rem;line-height:1.9;margin-bottom:22px;min-height:66px}
+.card button{width:100%}
+
+.panel{
+  position:fixed;inset:0;background:rgba(3,5,12,.78);
+  display:none;place-items:center;z-index:50;padding:20px;
+}
+.panel.open{display:grid}
+.sheet{
+  width:min(440px,100%);background:#10162a;border:1px solid var(--line);
+  border-radius:18px;padding:26px;
+}
+.sheet h3{margin-bottom:18px;color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem}
+.row:last-of-type{border:none}
+input[type=range]{accent-color:var(--gold);width:150px}
+
+#chatBtn{position:fixed;bottom:26px;left:26px;z-index:30;border-radius:50%;width:54px;height:54px;font-size:22px;padding:0}
+#chat{
+  position:fixed;bottom:92px;left:26px;width:320px;max-width:calc(100vw - 40px);
+  background:#10162a;border:1px solid var(--line);border-radius:16px;
+  display:none;flex-direction:column;overflow:hidden;z-index:31;
+}
+#chat.open{display:flex}
+#chat header{padding:12px 16px;font-size:.85rem;border-bottom:1px solid var(--line);background:none;position:static}
+#chatLog{height:220px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.8rem}
+.msg{background:rgba(255,255,255,.05);padding:8px 10px;border-radius:10px;line-height:1.7}
+.msg.me{background:rgba(212,175,55,.16);align-self:flex-start}
+#chat form{display:flex;border-top:1px solid var(--line)}
+#chat input{flex:1;background:none;border:none;color:var(--text);padding:12px;font-family:inherit;outline:none}
+#chat form button{border:none;border-radius:0;background:var(--gold);color:#1a1405}
+
+#toast{
+  position:fixed;bottom:26px;right:26px;background:#10162a;border:1px solid var(--gold);
+  padding:12px 18px;border-radius:12px;font-size:.83rem;opacity:0;
+  transform:translateY(10px);transition:.3s;z-index:60;pointer-events:none;
+}
+#toast.show{opacity:1;transform:none}
+
+@media(max-width:640px){
+  header{padding:14px 16px}
+  main{padding-top:34px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="crest">♛</div>
+  <h1>تاج و تخت</h1>
+  <div class="bar"><span id="barFill"></span></div>
+  <p id="loadText">آماده‌سازی پادشاهی…</p>
+</div>
+
+<header>
+  <div class="brand"><div class="dot">♛</div> تاج و تخت</div>
+  <nav>
+    <button onclick="openPanel('settings')">⚙ تنظیمات</button>
+    <button onclick="toast('به‌زودی: پروفایل بازیکن')">پروفایل</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>دو پادشاهی، دو <span>سرنوشت</span></h2>
+    <p>یکی را انتخاب کن. هر بازی دنیای خودش را دارد: قوانین، نقشه، ارتش و دشمنان جدا. هیچ‌کدام نسخهٔ دیگری نیست.</p>
+  </section>
+
+  <section class="games">
+    <article class="card sibili">
+      <div class="seal">🌿</div>
+      <h3>جنگ‌های سیبیلی</h3>
+      <div class="tag">دولت‌شهرهای سبز</div>
+      <p>فرمانروایی بر دره‌های سرسبز، تجارت کاروان‌ها، پیمان‌های قبایل و نبردهای چریکی در جنگل.</p>
+      <button class="primary" onclick="startGame('sibili')">ورود به سیبیلی</button>
+    </article>
+
+    <article class="card crusade">
+      <div class="seal">⚔️</div>
+      <h3>جنگ‌های صلیبی</h3>
+      <div class="tag">قلعه‌های سنگی</div>
+      <p>ساخت قلعه، گردآوری ارتش، محاصرهٔ دژها و لشکرکشی‌های سنگین در سرزمین‌های خشک.</p>
+      <button class="primary" onclick="startGame('crusade')">ورود به صلیبی</button>
+    </article>
+  </section>
+</main>
+
+<button id="chatBtn" onclick="toggleChat()">💬</button>
+<section id="chat">
+  <header>چت پادشاهی</header>
+  <div id="chatLog">
+    <div class="msg">به چت خوش آمدی، فرمانروا.</div>
+  </div>
+  <form onsubmit="sendChat(event)">
+    <input id="chatInput" placeholder="پیام بنویس…" autocomplete="off">
+    <button type="submit">↵</button>
+  </form>
+</section>
+
+<div class="panel" id="settings">
+  <div class="sheet">
+    <h3>تنظیمات</h3>
+    <div class="row"><span>موسیقی</span><input type="range" min="0" max="100" value="60" oninput="toast('موسیقی: '+this.value)"></div>
+    <div class="row"><span>جلوه‌های صوتی</span><input type="range" min="0" max="100" value="80" oninput="toast('صدا: '+this.value)"></div>
+    <div class="row"><span>کیفیت گرافیک</span><button onclick="toast('کیفیت: بالا')">بالا</button></div>
+    <div class="row"><span>زبان</span><span style="color:var(--gold)">فارسی</span></div>
+    <button class="primary" style="width:100%;margin-top:18px" onclick="closePanels()">بستن</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const steps=[
+  'بارگذاری خط فرمان…',
+  'ساخت کاخ و بارو…',
+  'آماده‌سازی شاهان و ملکه‌ها…',
+  'چیدن سربازان در میدان…',
+  'روشن کردن مشعل‌ها…'
+];
+let p=0;
+const fill=document.getElementById('barFill');
+const txt=document.getElementById('loadText');
+const timer=setInterval(()=>{
+  p+=Math.random()*13+6;
+  if(p>=100){p=100;clearInterval(timer);setTimeout(()=>document.getElementById('loading').classList.add('hidden'),450)}
+  fill.style.width=p+'%';
+  txt.textContent=steps[Math.min(steps.length-1,Math.floor(p/20))];
+},420);
+
+function startGame(id){
+  toast((id==='sibili'?'سیبیلی':'صلیبی')+' — به‌زودی وارد می‌شوی');
+}
+function openPanel(id){document.getElementById(id).classList.add('open')}
+function closePanels(){document.querySelectorAll('.panel').forEach(e=>e.classList.remove('open'))}
+function toggleChat(){document.getElementById('chat').classList.toggle('open')}
+function sendChat(e){
+  e.preventDefault();
+  const input=document.getElementById('chatInput');
+  const v=input.value.trim(); if(!v)return;
+  const log=document.getElementById('chatLog');
+  const m=document.createElement('div'); m.className='msg me'; m.textContent=v; log.appendChild(m);
+  input.value=''; log.scrollTop=log.scrollHeight;
+  setTimeout(()=>{
+    const r=document.createElement('div'); r.className='msg'; r.textContent='پیک هنوز در راه است…'; log.appendChild(r); log.scrollTop=log.scrollHeight;
+  },700);
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanels()});
+</script>
+</body>
+</html>
